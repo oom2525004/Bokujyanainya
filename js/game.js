@@ -370,7 +370,7 @@ class GameSession {
   RankName(score) { let n = RANK_NAMES[0]; PARAMS.RANK_RATES.forEach((r, i) => { if (score >= this.Stage.clearScore * r) n = RANK_NAMES[i]; }); return n; }
 }
 // 散らかった物が作業中に少しずつ消える直し方
-const CLEANUP_STYLES = ['wipe', 'sweep', 'tidy', 'hairball', 'roll', 'count', 'eraser'].map(k => REPAIR_STYLES[k]);
+const CLEANUP_STYLES = ['wipe', 'sweep', 'tidy', 'hairball', 'roll', 'count', 'eraser', 'fold', 'fluff'].map(k => REPAIR_STYLES[k]);
 // 直し方の動きごとの小さな作業音
 const REPAIR_SFX = {
   tap: () => Sfx.Tone(520, 380, 0.05, 'triangle', 0.03), sew: () => Sfx.Tone(1400, 1600, 0.03, 'sine', 0.015),

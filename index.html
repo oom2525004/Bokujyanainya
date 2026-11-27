@@ -2,7 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1820">
+<!-- ホーム画面に追加した時に全画面のアプリとして開く（iPhone含む） -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ぼくじゃないニャ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>ぼくじゃないニャ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
@@ -12,7 +20,7 @@
    PICTURE: 3Dの猫そのもの。タイトルとショップでは主役として大きく回る
    COLOUR/TYPE: ホットピンクの決め色、警告イエロー、インク色の太フチ。Mochiy Pop One
    LAYOUT: 全画面3Dの上にコマ型パネル。ショップは左に猫・右に棚、スマホは上に猫・下に棚 */
-:root{color-scheme:light dark;--ink:#3b1f2b;--pink:#ff4f8b;--yel:#ffd23f;--mint:#9fd8cb;--paper:#fffaf2}
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);color-scheme:light dark;--ink:#3b1f2b;--pink:#ff4f8b;--yel:#ffd23f;--mint:#9fd8cb;--paper:#fffaf2}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#2a1820;font-family:"Mochiy Pop One",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 #game{position:fixed;inset:0}
@@ -30,13 +38,13 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 .panel{background:var(--paper);color:var(--ink);border:5px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink)}
 .screen{position:fixed;inset:0;display:flex;pointer-events:none}
 .screen>*{pointer-events:auto}
-.bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px max(14px,3vw);pointer-events:none}
+.bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(12px + var(--sat)) calc(max(14px,3vw) + var(--sar)) 12px calc(max(14px,3vw) + var(--sal));pointer-events:none}
 .bar>*{pointer-events:auto}
 .bar h2{margin:0;font-size:clamp(22px,4vw,32px);flex:1;font-weight:400}
 .ptbadge{background:var(--yel);color:var(--ink);border:4px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:18px;white-space:nowrap}
 /* ---- タイトル ---- */
 #title{flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(18px,5vh,48px) 16px;background:linear-gradient(rgba(42,24,32,.55),rgba(42,24,32,0) 30%,rgba(42,24,32,0) 70%,rgba(42,24,32,.55))}
-#titleStage{position:absolute;left:16px;top:14px;font-size:13px}
+#titleStage{position:absolute;left:calc(16px + var(--sal));top:calc(14px + var(--sat));font-size:13px}
 .logo{font-size:clamp(36px,10.5vw,96px);line-height:1;white-space:nowrap;color:var(--yel);transform:rotate(-4deg);margin:0;text-align:center;font-weight:400}
 .logo span{color:var(--pink)}
 /* タイトルロゴ：丸ゴシック＋濁点は肉球。1文字ずつぽよんと揺れる */
@@ -49,20 +57,27 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 .tagline{font-size:clamp(15px,2.4vw,19px);margin:10px 0 0;text-align:center}
 .menu{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
 .menu .btn{font-size:22px;min-width:170px}
-#titlePt{position:absolute;right:16px;top:14px}
+#titlePt{position:absolute;right:calc(16px + var(--sar));top:calc(14px + var(--sat))}
 /* ---- ステージセレクト ---- */
 #select{background:linear-gradient(rgba(42,24,32,.55),rgba(42,24,32,.75))}
-.stages{position:absolute;inset:78px 0 0;overflow:auto;padding:8px max(14px,3vw) 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;align-content:start}
-.scard{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:0 0 14px;overflow:hidden;cursor:pointer;min-height:230px}
-.scard .thumb{height:78px;display:flex;align-items:flex-end;padding:8px 14px;border-bottom:5px solid var(--ink)}
-.scard .num{font-size:40px;line-height:1;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
-.scard h3{margin:4px 14px 0;font-size:20px;font-weight:400}
-.scard p{margin:0 14px;font-size:13px;line-height:1.6}
-.scard .meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 14px 0}
-.chip{font-size:12px;border:3px solid var(--ink);border-radius:999px;padding:1px 9px;background:#fff;white-space:nowrap}
+/* ---- ステージセレクト：カードは中身の量に合わせて伸びる（固定の高さは持たない） ---- */
+.stages{position:absolute;inset:calc(78px + var(--sat)) 0 0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px calc(max(14px,3vw) + var(--sar)) calc(30px + var(--sab)) calc(max(14px,3vw) + var(--sal));display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));grid-auto-rows:auto;gap:18px;align-content:start;align-items:stretch}
+.scard{position:relative;display:block;min-width:0;height:auto;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none}
+.scard .thumb{position:relative;min-height:70px;display:flex;align-items:flex-end;gap:8px;padding:8px 14px;border-bottom:5px solid var(--ink);border-radius:17px 17px 0 0}
+.scard .num{font-size:clamp(30px,8vw,40px);line-height:1;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.scard .badge{position:absolute;right:10px;top:10px}
+.scard .sbody{padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.scard h3{margin:0;font-size:20px;font-weight:400;line-height:1.3;overflow-wrap:anywhere}
+.scard p{margin:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.scard .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;min-width:0}
+.chip{font-size:12px;border:3px solid var(--ink);border-radius:999px;padding:1px 9px;background:#fff;white-space:nowrap;max-width:100%}
+.scard .chip{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 .chip.ok{background:#5fd38d}
-.scard.locked{cursor:not-allowed;filter:saturate(.2)}
-.scard .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(59,31,43,.72);color:#fff;font-size:17px;line-height:1.5}
+.scard.locked{cursor:not-allowed}
+.scard.locked .thumb,.scard.locked .sbody{filter:saturate(.2)}
+.scard .lock{position:absolute;inset:0;border-radius:17px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(59,31,43,.72);color:#fff;font-size:17px;line-height:1.5}
+@media(max-width:420px){.stages{gap:14px}.scard .sbody{padding:8px 12px 12px}.scard h3{font-size:18px}}
+@media(max-height:480px) and (orientation:landscape){.stages{inset:calc(64px + var(--sat)) 0 0}.scard .thumb{min-height:54px}.scard .num{font-size:30px}}
 /* ---- HUD ---- */
 #hud{position:fixed;inset:0;pointer-events:none}
 #menuBtn{pointer-events:auto;width:52px;height:52px;border-radius:14px;background:#fff;border:4px solid var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;box-shadow:0 4px 0 var(--ink)}
@@ -71,7 +86,7 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 #help{position:absolute;left:16px;bottom:12px;font-size:13px}
 /* HUD：紙のカード＋太フチで、ほかの画面と同じ「コマ」の見た目にそろえる */
 .hcard{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink)}
-.hudL{position:absolute;left:14px;top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.hudL{position:absolute;left:calc(14px + var(--sal));top:calc(12px + var(--sat));display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #scoreCard{display:flex;flex-direction:column;padding:4px 16px 7px;min-width:150px;transform-origin:left center;transform:rotate(-2deg)}
 .hlab{font-size:12px;color:var(--pink);line-height:1.4}
 #scoreNum{font-size:clamp(26px,3.6vw,36px);line-height:1;font-weight:400;font-variant-numeric:tabular-nums}
@@ -81,7 +96,7 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 .hchip.yel{background:var(--yel)}
 @keyframes chippop{from{transform:scale(.4)}}
 .hstage{font-size:12px;background:rgba(59,31,43,.72);color:#fff;border-radius:8px;padding:2px 9px}
-#susWrap{position:absolute;left:0;right:0;margin:0 auto;top:12px;width:min(38vw,380px);padding:6px 12px 9px;transition:border-color .2s}
+#susWrap{position:absolute;left:0;right:0;margin:0 auto;top:calc(12px + var(--sat));width:min(38vw,380px);padding:6px 12px 9px;transition:border-color .2s}
 .susHead{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:5px}
 #susLabel{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #susPct{font-variant-numeric:tabular-nums;font-size:15px}
@@ -94,7 +109,7 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 #susWrap.danger{border-color:#ff2d55;animation:shake .15s infinite}
 #susWrap.danger .susEye{background:#ff2d55}
 #susWrap.irr #susLabel{color:#e0245e}
-#timeBox{position:absolute;right:14px;top:10px;display:flex;align-items:center;gap:10px}
+#timeBox{position:absolute;right:calc(14px + var(--sar));top:calc(10px + var(--sat));display:flex;align-items:center;gap:10px}
 #timer{--p:1;position:relative;width:78px;height:78px;border-radius:50%;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);background:conic-gradient(var(--tc,#5fd38d) calc(var(--p) * 360deg),#f3e6ea 0);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}
 #timer::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
 #timer b,#timer span{position:relative}
@@ -137,6 +152,8 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 #zukan{background:linear-gradient(rgba(42,24,32,.78),rgba(42,24,32,.9))}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
 .tab{flex:none;scroll-snap-align:start;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;min-height:44px;white-space:nowrap}
+/* 図鑑のステージタブ：広い画面では折り返して全部見せる（10ステージ対応） */
+@media(min-width:700px){#zukan .tabs{flex-wrap:wrap;overflow-x:visible}#zukan .tab{min-height:38px;padding:4px 12px;font-size:13px}}
 .tab[aria-selected="true"]{background:var(--pink);color:#fff}
 .zbody{position:absolute;inset:78px 0 0;display:flex;flex-direction:column;padding:0 max(14px,3vw) 20px}
 .zprog{font-size:15px;margin:0 0 8px}
@@ -192,13 +209,31 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 .dragHint{position:absolute;left:max(14px,3vw);bottom:20px;font-size:13px;opacity:.9}
 /* ---- タッチ操作 ---- */
 #touch{position:fixed;inset:0;pointer-events:none}
-#joy{position:absolute;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.25);border:4px solid rgba(59,31,43,.6);pointer-events:auto}
+#joy{position:absolute;left:calc(24px + var(--sal));bottom:calc(24px + var(--sab));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.25);border:4px solid rgba(59,31,43,.6);pointer-events:auto}
 #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
 .tb{position:absolute;width:76px;height:76px;border-radius:50%;border:4px solid var(--ink);font-size:14px;color:var(--ink);pointer-events:auto;display:flex;align-items:center;justify-content:center;line-height:1.1}
-#tbAct{right:24px;bottom:30px;background:var(--pink);color:#fff;width:92px;height:92px}
-#tbJump{right:126px;bottom:22px;background:var(--yel)}
-#tbCute{right:40px;bottom:134px;background:#fff}
+#tbAct{right:calc(24px + var(--sar));bottom:calc(30px + var(--sab));background:var(--pink);color:#fff;width:92px;height:92px}
+#tbJump{right:calc(126px + var(--sar));bottom:calc(22px + var(--sab));background:var(--yel)}
+#tbCute{right:calc(40px + var(--sar));bottom:calc(134px + var(--sab));background:#fff}
+/* ---- 全画面ボタン・BGMヒント ---- */
+.fsBtn{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);min-height:44px;padding:4px 12px;font-size:14px}
+.fsBtn svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.fsBtn .fsOut{display:none}.is-fs .fsBtn .fsIn{display:none}.is-fs .fsBtn .fsOut{display:inline}
+.fsBtn.icon{width:52px;height:52px;padding:0;justify-content:center}
+#fsTitle{position:absolute;right:calc(16px + var(--sar));top:calc(58px + var(--sat))}
+.soundHint{position:fixed;left:50%;top:calc(10px + var(--sat));transform:translateX(-50%);z-index:25;background:var(--yel);color:var(--ink);border:4px solid var(--ink);border-radius:999px;padding:6px 16px;font-size:14px;box-shadow:0 4px 0 var(--ink);animation:hintbob 1.2s ease-in-out infinite;white-space:nowrap}
+@keyframes hintbob{50%{transform:translate(-50%,-5px)}}
+#fsHelp{z-index:22}
+@media(hover:hover){.fsBtn:hover{transform:translateY(-3px) rotate(-3deg);box-shadow:0 7px 0 var(--ink)}}
 .setp{margin-top:14px}
+/* 横向きスマホなど背の低い画面ではポーズメニューを2列にして収める */
+@media (max-height:520px){
+  #pause .logo{font-size:40px!important}
+  #pause .tagline{margin:2px 0}
+  #pause .vbtns{display:grid;grid-template-columns:1fr 1fr;max-width:560px;gap:10px;margin-top:8px}
+  #pause .vbtns .btn{min-height:44px;padding:6px 12px;font-size:16px}
+  #pause #pResume{grid-column:1/-1}
+}
 .slider{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.6em;align-items:center;gap:12px;min-height:60px;font-size:19px}
 .slider input{width:100%;height:44px;accent-color:var(--pink);cursor:pointer}
 .slider output{text-align:right;font-variant-numeric:tabular-nums}
@@ -247,7 +282,8 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.btn:hover,.btn:focus-visible{animation:none!important}.emote,.catbubble,#vignette.pulse{animation:none}}
 @media(max-width:700px){
   #title{padding-top:58px}
-  #susWrap{top:112px;left:14px;right:14px;width:auto}#stageName{display:none}#help{display:none}
+  #susWrap{top:calc(112px + var(--sat));left:calc(14px + var(--sal));right:calc(14px + var(--sar));width:auto}
+  .fsBtn.icon{width:46px;height:46px}#stageName{display:none}#help{display:none}
   #scoreCard{min-width:118px;padding:3px 12px 6px}#scoreNum{font-size:24px}
   #timer{width:64px;height:64px}#time{font-size:21px}#timer span{display:none}
   #shop{background:linear-gradient(rgba(0,0,0,0) 0 30%,rgba(42,24,32,.6) 45%)}
@@ -271,6 +307,7 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
     <p class="tagline stroke">飼い主にバレずに、すべてをめちゃくちゃにせよ。</p>
   </div>
   <div class="ptbadge" id="titlePt">0 pt</div>
+  <button class="fsBtn" id="fsTitle" aria-label="全画面"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fsIn" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="fsOut" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg><span>全画面</span></button>
   <div class="stroke" id="titleStage"></div>
   <div class="menu">
     <button class="btn" id="btnPlay">あそぶ</button>
@@ -299,6 +336,7 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
   </div>
   <div id="timeBox">
     <div id="timer" aria-label="残り時間"><b id="time">120</b><span>のこり秒</span></div>
+    <button class="fsBtn icon" id="fsHud" aria-label="全画面"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fsIn" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="fsOut" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
     <button id="menuBtn" aria-label="ポーズメニュー"><i></i><i></i><i></i></button>
   </div>
   <div id="help" class="stroke">移動 WASD／矢印　ジャンプ Space　いたずら E（長押し・連打）　ごろにゃん Q　ポーズ Esc</div>
@@ -318,6 +356,7 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
     <button class="btn" id="pResume">つづける</button>
     <button class="btn yel" id="pRetry">さいしょから</button>
     <button class="btn white" id="pZukan">いたずら図鑑</button>
+    <button class="btn white" id="pFull">全画面にする</button>
     <button class="btn white" id="pSettings">設定（音量）</button>
     <button class="btn white" id="pSelect">ステージセレクトへ</button>
     <button class="btn white" id="pTitle">タイトルへ</button>
@@ -388,6 +427,14 @@ button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
   <div class="vbtns"><button class="btn" id="setClose">とじる</button></div>
 </div></div>
 
+<button id="soundHint" class="soundHint hidden" aria-live="polite">♪ タップするとBGMが流れます</button>
+<div id="fsHelp" class="ov hidden" role="dialog" aria-labelledby="fsHelpTitle"><div class="card">
+  <div class="logo stroke" id="fsHelpTitle" style="font-size:clamp(30px,7vw,52px)">全画面で遊ぶには</div>
+  <div class="panel rules">
+    <p id="fsHelpText" style="margin:0"></p>
+  </div>
+  <div class="vbtns"><button class="btn" id="fsHelpClose">わかった</button></div>
+</div></div>
 <div id="flash"></div>
 <div id="fxTop"></div>
 

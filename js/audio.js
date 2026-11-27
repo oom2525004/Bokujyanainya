@@ -18,6 +18,7 @@ const AUDIO_PARAMS = {
   DUCK_TIME: 0.25,
   CLICK_OFFSET: 0.11,    // click.mp3 冒頭の無音をとばす秒数
   SE_DEDUPE: 0.05,       // 同じSEをこの秒数以内に重ねて鳴らさない
+  WATCHDOG_MS: 1500,     // BGMが止まっていないか確認する間隔
   DEFAULT_BGM: 0.5, DEFAULT_SE: 0.5, SETTINGS_VER: 2, // 初期値を変えたら SETTINGS_VER を上げる
 };
 
@@ -31,9 +32,10 @@ const CAT_VOICES = ['cat1', 'cat2', 'cat3', 'cat4', 'cat5']; // ごろにゃん�
 const AudioMgr = {
   Ctx: null, _bgmBus: null, _seBus: null, _tracks: {}, _current: null, _wanted: null,
   _buffers: {}, _lastSe: {}, _duck: 1, _duckNow: 1, _ticker: 0, _sePool: {}, _sePoolIdx: 0,
-  // 最初のクリック／キー入力で呼ぶ（ブラウザの自動再生制限のため）
+  Blocked: false, OnBlockedChange: null,
+  // ページを開いたらすぐ呼ぶ。ブラウザに止められた時は、最初の操作（Unlock）で鳴らし直す
   Init() {
-    if (this.Ctx) { if (this.Ctx.state === 'suspended') this.Ctx.resume(); return; }
+    if (this.Ctx) { if (this.Ctx.state === 'suspended') this.Ctx.resume().catch(() => {}); return; }
     try { this.Ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.Ctx = null; return; }
     this._bgmBus = this.Ctx.createGain(); this._bgmBus.connect(this.Ctx.destination);
     this._seBus = this.Ctx.createGain(); this._seBus.connect(this.Ctx.destination);
@@ -45,6 +47,33 @@ const AudioMgr = {
     }
     else for (const n of ['click', ...CAT_VOICES]) this._LoadBuffer(n);
     if (this._wanted) { const w = this._wanted; this._wanted = null; this.PlayBgm(w.name, w.opts); }
+    if (this.Ctx.state !== 'running') this._SetBlocked(true);
+    this.Ctx.onstatechange = () => this._Check();
+    // 見張り：再生されているはずのBGMが止まっていたら鳴らし直す（「たまに流れない」対策）
+    setInterval(() => this._Check(true), AUDIO_PARAMS.WATCHDOG_MS);
+  },
+  _SetBlocked(v) { if (this.Blocked === v) return; this.Blocked = v; if (this.OnBlockedChange) this.OnBlockedChange(v); },
+  _ShouldPlay(t) { return t && !(t.el.ended && !t.el.loop); },
+  _TryPlay(t) {
+    const p = t.el.play();
+    if (p && p.then) p.then(() => { if (this.Ctx && this.Ctx.state === 'running') this._SetBlocked(false); }).catch(() => this._SetBlocked(true));
+  },
+  // 状態チェック：止まっていれば再開を試みる
+  _Check(retry = false) {
+    if (!this.Ctx || document.hidden) return;
+    const t = this._current, running = this.Ctx.state === 'running';
+    if (running && (!t || !t.el.paused || !this._ShouldPlay(t))) this._SetBlocked(false);
+    if (retry && t && t.el.paused && this._ShouldPlay(t)) this._TryPlay(t);
+    if (!running && retry) this.Ctx.resume().catch(() => {});
+  },
+  // ユーザー操作のたびに呼ぶ：止められていた音を確実に鳴らす
+  Unlock() {
+    if (!this.Ctx) this.Init();
+    if (!this.Ctx) return;
+    if (this.Ctx.state !== 'running') this.Ctx.resume().then(() => this._Check()).catch(() => {});
+    const t = this._current;
+    if (t && t.el.paused && this._ShouldPlay(t)) this._TryPlay(t);
+    else this._Check();
   },
   get Settings() { return Save.Data.Settings; },
   ApplyVolumes() {
@@ -104,8 +133,7 @@ const AudioMgr = {
     t.el.loop = loop;
     this._SetNow(t, fadeIn > 0 ? 0 : 1);
     if (fadeIn > 0) this._FadeTo(t, 1, fadeIn);
-    const p = t.el.play(); if (p && p.catch) p.catch(() => { /* 再生できない時は無音 */ });
-    this._current = t;
+    this._current = t; this._TryPlay(t);
   },
   StopBgm(fade = AUDIO_PARAMS.BGM_FADE_OUT) {
     this._wanted = null;
@@ -142,14 +170,14 @@ const AudioMgr = {
 
 // 最初の操作で音を有効にする
 {
-  const Unlock = () => { AudioMgr.Init(); };
-  addEventListener('pointerdown', Unlock, { capture: true });
-  addEventListener('keydown', Unlock, { capture: true });
+  // iPhoneは touchend／click でないと音の許可が出ないことがあるので、いろいろな操作で試す
+  const Unlock = () => AudioMgr.Unlock();
+  for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'keydown', 'click']) addEventListener(ev, Unlock, { capture: true, passive: true });
   // ボタンを押したら click を鳴らす（ゲーム中のタッチボタンは click イベントが出ないので鳴らない）
   addEventListener('click', e => { if (e.target.closest && e.target.closest('button')) AudioMgr.PlaySe('click'); }, { capture: true });
   // タブを隠したらBGMを止め、戻ったら再開
   document.addEventListener('visibilitychange', () => {
     if (!AudioMgr.Ctx) return;
-    if (document.hidden) AudioMgr.Ctx.suspend(); else AudioMgr.Ctx.resume();
+    if (document.hidden) AudioMgr.Ctx.suspend().catch(() => {}); else AudioMgr.Ctx.resume().then(() => AudioMgr._Check(true)).catch(() => {});
   });
 }

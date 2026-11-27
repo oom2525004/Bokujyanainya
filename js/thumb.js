@@ -10,7 +10,7 @@ const THUMB_PARAMS = {
   SHARDS: 10,
 };
 // 壁に掛かっている物（後ろに壁を描く）
-const THUMB_WALL_ITEMS = ['curtain', 'shoji', 'kakejiku', 'whiteboard', 'portrait', 'noren'];
+const THUMB_WALL_ITEMS = ['curtain', 'shoji', 'kakejiku', 'whiteboard', 'portrait', 'noren', 'wallboard', 'painting'];
 
 // 家具の色（ビルダーの既定色に合わせる）
 function ThumbFurnitureColors(f) {
@@ -26,6 +26,14 @@ function ThumbFurnitureColors(f) {
     case 'tower': return { top: f.color || 0xff9ec0, body: 0xe8d3a8, legs: true };
     case 'sofa': return { top: f.color || 0x7a5cd6, body: f.color || 0x7a5cd6 };
     case 'stool': return { top: f.color || PALETTE.woodLight, body: f.color || PALETTE.woodLight };
+    case 'bed': return { top: f.blanket || 0x8fd3ff, body: f.color || PALETTE.woodLight };
+    case 'tvboard': return { top: f.color || PALETTE.woodDark, body: f.color || PALETTE.woodDark };
+    case 'lowshelf': return { top: f.top || PALETTE.woodDark, body: f.color || PALETTE.wood };
+    case 'crt': return { top: 0xd8cdb4, body: 0xd8cdb4 };
+    case 'schooldesk': return { top: 0xe8c48a, body: 0x8a949e, legs: true };
+    case 'gondola': return { top: 0x9aa3ad, body: 0xe8ecef };
+    case 'bench': return { top: f.color || PALETTE.woodLight, body: f.leg || PALETTE.ink, legs: true };
+    case 'kitchenette': return { top: f.top || PALETTE.wood, body: f.color || PALETTE.cream };
     default: return { top: PALETTE.woodLight, body: PALETTE.wood };
   }
 }

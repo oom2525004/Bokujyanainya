@@ -121,19 +121,24 @@ const Ui = {
     STAGES.forEach((st, i) => {
       const unlocked = this.IsUnlocked(i), best = Save.Data.Best[st.id] || 0;
       const kinds = ZUKAN.filter(z => z.stage === st), found = kinds.filter(z => Save.Data.Found[z.key]).length;
-      const card = document.createElement('button'); card.className = 'panel scard' + (unlocked ? '' : ' locked');
+      // <button> は中身の高さで伸びないブラウザがあるので、div をボタンとして使う
+      const card = document.createElement('div'); card.className = 'panel scard' + (unlocked ? '' : ' locked');
+      card.setAttribute('role', 'button'); card.tabIndex = 0;
       const thumb = document.createElement('div'); thumb.className = 'thumb';
       thumb.style.background = `repeating-linear-gradient(-45deg,${HexCss(st.wall)} 0 18px,${HexCss(st.wallSide)} 18px 36px)`;
       const num = document.createElement('span'); num.className = 'num'; num.textContent = 'STAGE ' + (i + 1); thumb.appendChild(num);
+      if (Save.Data.Cleared[st.id]) { const bd = document.createElement('span'); bd.className = 'chip ok badge'; bd.textContent = 'クリア済み'; thumb.appendChild(bd); }
+      const body = document.createElement('div'); body.className = 'sbody';
       const h = document.createElement('h3'); h.textContent = st.name;
       const p = document.createElement('p'); p.textContent = st.sub;
       const meta = document.createElement('div'); meta.className = 'meta';
-      const chips = [['見張り：' + st.watchers.map(w => w.name).join('・')], ['制限 ' + st.time + '秒'], ['クリア ' + st.clearScore.toLocaleString() + '点'], ['図鑑 ' + found + '/' + kinds.length], [best ? 'ベスト ' + best.toLocaleString() + '点（' + RankNameFor(st, best) + '）' : 'まだ遊んでいない']];
-      if (Save.Data.Cleared[st.id]) chips.unshift(['クリア済み', true]);
-      chips.forEach(([t, ok]) => { const c = document.createElement('span'); c.className = 'chip' + (ok ? ' ok' : ''); c.textContent = t; meta.appendChild(c); });
-      card.append(thumb, h, p, meta);
+      const chips = ['見張り：' + st.watchers.map(w => w.name).join('・'), '制限 ' + st.time + '秒', 'クリア ' + st.clearScore.toLocaleString() + '点', '図鑑 ' + found + '/' + kinds.length, best ? 'ベスト ' + best.toLocaleString() + '点（' + RankNameFor(st, best) + '）' : 'まだ遊んでいない'];
+      chips.forEach(t => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = t; meta.appendChild(c); });
+      body.append(h, p, meta); card.append(thumb, body);
       if (!unlocked) { const l = document.createElement('div'); l.className = 'lock'; l.textContent = '前のステージを ' + STAGES[i - 1].clearScore.toLocaleString() + '点以上でクリアすると解放'; card.appendChild(l); card.setAttribute('aria-disabled', 'true'); }
-      card.addEventListener('click', () => { if (!unlocked) { Sfx.Tone(200, 150, 0.15); return; } Sfx.Click(); this.StartStage(i); });
+      const go = () => { if (!unlocked) { Sfx.Tone(200, 150, 0.15); return; } Sfx.Click(); this.StartStage(i); };
+      card.addEventListener('click', go);
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       list.appendChild(card);
     });
   },
@@ -146,7 +151,7 @@ const Ui = {
     this.Session = new GameSession(st); this.Session.OnEnd = r => this.ShowResult(r);
     $('stageName').textContent = 'STAGE ' + (i + 1) + '　' + st.name; $('pauseStage').textContent = 'STAGE ' + (i + 1) + '　' + st.name;
     camPos.set(st.start[0], 10, st.start[1] + 12);
-    AudioMgr.PlayBgm('stage' + (i + 1), { restart: true });
+    AudioMgr.PlayBgm(STAGES[i].bgm || 'stage' + (i + 1), { restart: true }); // 6面以降は既存の曲を使い回す
     this.Show('game'); Sfx.Meow();
   },
   Pause() { if (this.Screen === 'game' && this.Session && this.Session.State === 'play') { Sfx.Click(); this.Show('pause'); } },
@@ -285,6 +290,7 @@ for (const id of ['volBgm', 'volSe']) $(id).addEventListener('change', () => Sav
 addEventListener('keydown', e => {
   if (e.code === 'Escape') {
     e.preventDefault();
+    if (!$('fsHelp').classList.contains('hidden')) { $('fsHelp').classList.add('hidden'); return; }
     if (Ui.SettingsOpen) { Ui.CloseSettings(); return; }
     if (Ui.Screen === 'game') Ui.Pause(); else if (Ui.Screen === 'pause') Ui.Resume();
     else if (Ui.Screen === 'zukan') { if (Ui.ZukanDetailOpen) Ui.CloseZukanDetail(); else Ui.CloseZukan(); } else if (Ui.Screen === 'shop' || Ui.Screen === 'select') Ui.Show('title');
@@ -407,8 +413,49 @@ function Loop(now) {
   requestAnimationFrame(Loop);
 }
 
+// ===================== 全画面 =====================
+// PC・Android・iPad はブラウザの全画面機能を使う。iPhone の Safari は未対応なので「ホーム画面に追加」を案内する
+const FullScreen = {
+  get Element() { return document.fullscreenElement || document.webkitFullscreenElement || null; },
+  get Active() { return !!this.Element || this.Standalone; },
+  get Standalone() { return (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) || navigator.standalone === true; },
+  get Supported() { const d = document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen) && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false; },
+  async Toggle() {
+    if (this.Standalone) return; // ホーム画面から開いた時はすでに全画面
+    try {
+      if (this.Element) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else if (this.Supported) { const d = document.documentElement; await (d.requestFullscreen || d.webkitRequestFullscreen).call(d, { navigationUI: 'hide' }); }
+      else this.ShowHelp();
+    } catch (e) { this.ShowHelp(true); }
+  },
+  ShowHelp(refused = false) {
+    const ios = /iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !this.Supported);
+    $('fsHelpText').textContent = ios
+      ? 'iPhoneのSafariはページを全画面にできません。画面下の共有ボタン（□に↑）から「ホーム画面に追加」を選び、ホーム画面のアイコンから開くと全画面で遊べます。'
+      : (refused ? 'このページの中では全画面にできませんでした。ゲームのページを直接開く（GitHub Pagesなどで公開したURLを開く）と全画面にできます。' : 'このブラウザは全画面に対応していません。ブラウザのメニューの「ホーム画面に追加」から開くと全画面で遊べます。');
+    $('fsHelp').classList.remove('hidden');
+  },
+  Refresh() {
+    const on = this.Active; document.body.classList.toggle('is-fs', on);
+    $('pFull').textContent = on ? '全画面をやめる' : '全画面にする';
+    for (const id of ['fsTitle', 'fsHud']) $(id).setAttribute('aria-label', on ? '全画面をやめる' : '全画面');
+    $('fsTitle').querySelector('span').textContent = on ? '全画面をやめる' : '全画面';
+    if (this.Standalone) for (const id of ['fsTitle', 'fsHud', 'pFull']) $(id).classList.add('hidden'); // アプリとして開いている時はボタン不要
+  },
+};
+for (const id of ['fsTitle', 'fsHud', 'pFull']) $(id).addEventListener('click', () => FullScreen.Toggle());
+$('fsHelpClose').addEventListener('click', () => $('fsHelp').classList.add('hidden'));
+document.addEventListener('fullscreenchange', () => { FullScreen.Refresh(); Resize(); });
+document.addEventListener('webkitfullscreenchange', () => { FullScreen.Refresh(); Resize(); });
+addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey) FullScreen.Toggle(); }); // F キーでも切り替え
+$('soundHint').addEventListener('click', () => AudioMgr.Unlock());
+
 // ===================== 起動 =====================
 Save.Load();
+// 開いてすぐBGMを流す（ブラウザに止められたら、最初の操作で流す＋ヒントを出す）
+AudioMgr.OnBlockedChange = v => $('soundHint').classList.toggle('hidden', !v);
+AudioMgr.Init();
+FullScreen.Refresh();
 MenuStage.Init();
 Save.OnRemoteLoaded = () => { Ui.UpdatePt(); AudioMgr.ApplyVolumes(); TitleBg.ApplyLook(Save.Data.Equip); if (Ui.Screen === 'shop') Ui.RenderShop(); if (Ui.Screen === 'select') Ui.RenderSelect(); };
 Ui.Show('title');

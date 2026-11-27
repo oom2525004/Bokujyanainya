@@ -9,6 +9,10 @@ const IDLE_PROPS = {
   tea(p) { AddCyl(p, 0.07, 0.06, 0.12, 0x5f8a4e, 0, -0.86, 0.14); },
   paper(p) { AddBox(p, 0.5, 0.36, 0.02, 0xf4f0e8, 0, -0.78, 0.2); },
   game(p) { AddBox(p, 0.26, 0.12, 0.04, 0x2a2a3a, 0, -0.86, 0.14); AddBox(p, 0.1, 0.07, 0.01, 0x7fe0a8, 0, -0.86, 0.165); },
+  book(p) { AddBox(p, 0.3, 0.04, 0.22, 0x8a1f3d, 0, -0.84, 0.18); AddBox(p, 0.28, 0.03, 0.2, 0xfff6e6, 0, -0.82, 0.18); },
+  flashlight(p) { AddCyl(p, 0.04, 0.04, 0.24, PALETTE.ink, 0, -0.86, 0.16).rotation.x = Math.PI / 2; Place(new THREE.Mesh(new THREE.CircleGeometry(0.04, 12), MatGlow(0xfff1a0)), p, 0, -0.86, 0.285); },
+  clipboard(p) { AddBox(p, 0.26, 0.34, 0.02, PALETTE.woodLight, 0, -0.8, 0.2); AddBox(p, 0.22, 0.26, 0.01, PALETTE.white, 0, -0.82, 0.215); AddBox(p, 0.1, 0.04, 0.02, 0x9aa3ad, 0, -0.64, 0.215); },
+  mic(p) { AddCyl(p, 0.025, 0.02, 0.2, PALETTE.ink, 0, -0.86, 0.14); AddSphere(p, 0.05, 0x3a3a4a, 0, -0.74, 0.14); },
   tray(p) { AddCyl(p, 0.25, 0.25, 0.02, 0xb8c0c8, 0, -0.84, 0.15); AddCyl(p, 0.05, 0.04, 0.1, PALETTE.white, 0, -0.78, 0.15); },
 };
 
